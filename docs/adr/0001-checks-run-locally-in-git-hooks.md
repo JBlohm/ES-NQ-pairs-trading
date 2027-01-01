@@ -1,6 +1,6 @@
 # Checks run locally, in git hooks, from one script
 
-`tools/check.sh` is the only list of checks, and git hooks run it on every commit, merge and push. There is no cloud CI: branch protection isn't available for this private repo on its GitHub plan, so CI could report a failure but not block it. Decided 2027-01-01, before any application code, so everything is strict and blocking from the start. Modelled on the maintainer's 0dte-condor repo.
+`tools/check.sh` is the only list of checks, and git hooks run it on every commit, merge and push. There is no cloud CI: when this was decided, the repo was private and its GitHub plan had no branch protection for it, so CI could report a failure but not block it. Decided 2027-01-01, before any application code, so everything is strict and blocking from the start. Modelled on the maintainer's 0dte-condor repo.
 
 - **Exact content.** The hooks check what is staged or pushed, in a temporary checkout, not the working tree. An unstaged fix can't rescue a broken commit, and unfinished work can't block a good one.
 - **Strict typing everywhere, and locked.** mypy checks every tracked Python file strictly, tests and tools included. Any mypy setting or override that isn't known to be harmless fails until it is allowed on purpose in `tools/check_source_rules.py`. A library without type information gets a stubs package or, if there is none, its own allowed override.
@@ -19,7 +19,7 @@
 
 ## Considered Options
 
-- **Cloud CI.** Rejected: it can't block anything on this plan. Reconsider with a plan that has branch protection, or with more contributors; it should call the same script.
+- **Cloud CI.** Rejected: it couldn't block anything on that plan. Reconsider once branch protection is available, or with more contributors; it should call the same script.
 - **The `pre-commit` framework.** Rejected: one more tool with its own environments and versions, for what two one-line hooks do.
 - **Counted complexity exemptions**, as in 0dte-condor. Rejected: there is no old code to exempt.
 - **Notebooks in git.** Rejected: they escape typing and review.
