@@ -39,3 +39,62 @@ If none passes, the verdict is No-go and the map is finished. Passing only means
 with a random sign. This keeps calm and wild phases and the overlap of the moments. Reported: how often at least one
 combination passes, and how often the best strength is at least as high as the real one. This informs the reader; it
 does not change the verdict.
+
+## Result
+
+**No-go.** None of the 12 combinations passes, and none even reverts in both periods. Script:
+`src/pairs/spread_reversion.py`. Moments from 2025-02-03 to 2026-06-30, average ES Leg $327,000, average volatility of
+the Pair $878 per Session.
+
+"Share undone" is the part of a deviation that is reversed on average by the exit; negative means that it grew.
+"Reversion" is what the slope implies after a deviation of twice its typical size, before costs.
+
+| Deviation over | Held, Sessions | Moments | Share undone, 2025 | H1 2026 | Reversion | Strength (needs 1.3) |
+|---|---|---|---|---|---|---|
+| 1 hour | 1 | 1,756 | -0.2% | +5.5% | +$12 | +0.26 |
+| 1 hour | 3 | 1,686 | -3.6% | +18.0% | +$28 | +0.10 |
+| 1 hour | 5 | 1,616 | +27.6% | -11.9% | +$85 | +0.17 |
+| 1 Session | 1 | 1,756 | -0.7% | -1.3% | -$21 | -0.45 |
+| 1 Session | 3 | 1,686 | -5.4% | +9.5% | -$13 | -0.05 |
+| 1 Session | 5 | 1,616 | +19.4% | -16.7% | +$66 | +0.13 |
+| 5 Sessions | 1 | 1,756 | +0.3% | -0.0% | -$3 | -0.05 |
+| 5 Sessions | 3 | 1,686 | +9.9% | -7.3% | +$62 | +0.22 |
+| **5 Sessions (best)** | **5** | 1,616 | +24.1% | -14.2% | +$269 | **+0.52** |
+| 20 Sessions | 1 | 1,756 | +1.1% | -0.9% | -$19 | -0.41 |
+| 20 Sessions | 3 | 1,686 | +6.8% | -2.2% | +$37 | +0.13 |
+| 20 Sessions | 5 | 1,616 | +11.5% | -2.1% | +$145 | +0.28 |
+
+- **Does it revert?** Not reliably. With 5 Sessions held, deviations partly reverted in 2025 and grew in the first half
+  of 2026, whatever the lookback.
+- **How fast?** No stable speed can be given, because the direction itself changes.
+- **More than costs?** Costs are not the obstacle: 5 of 12 combinations exceed $46 on average over the whole period.
+  The missing reliability is.
+- **Luck:** of 2,000 made-up Spreads without reversion, 77% had a best strength at least as high as the real 0.52. The
+  real Spread can't be told apart from one without reversion. 20% of the made-up Spreads passed the rule, so the rule
+  was lenient.
+
+### Checks
+
+- Recalculated from the raw contract files with separate pandas code: the same number of moments, slopes and strength
+  in all 12 combinations.
+- **Would reversion have been found?** Planted in made-up Spreads, 400 per row. Share is the part of every move that
+  decays; the rest is permanent. 20% would pass by luck alone.
+
+| Half-life, Sessions | Share | Passes |
+|---|---|---|
+| 1, 3, 5 | 100% | 100% |
+| 10 | 100% | 96% |
+| 3 | 50% | 100% |
+| 10 | 50% | 78% |
+| 1 | 30% | 100% |
+| 3 | 30% | 88% |
+
+### Limits
+
+- 17 months are too short to rule out weak or slow reversion. They show that none is visible that could plausibly
+  meet the Go criteria.
+- Only a proportional link was tested. Reversion only after extreme deviations, or only in calm markets (the filters
+  allowed in issue #6), was not. The maintainer decided beforehand not to search further after a failure.
+- The Ratio lagged behind in the second quarter of 2026 (issue #8), so part of the deviations there may be market
+  exposure.
+- The verdict covers this Pair, these holding times and this history, not pairs trading in general.
