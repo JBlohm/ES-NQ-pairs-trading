@@ -53,6 +53,14 @@ _Avoid_: stop, kill switch
 **Go**:
 The verdict that the strategy passed every pre-agreed criterion and may be specified. Its opposite, a **No-go**, is an equally valid result.
 
+**Development Period**:
+The earlier part of the history, on which the strategy is built, varied and chosen. It never overlaps the Final Test.
+_Avoid_: in-sample, training data
+
+**Attempt**:
+One set of strategy rules whose profit or loss was calculated on the Development Period, whether it succeeded or not. Attempts are limited and all are logged, because the best of many can look good by luck.
+_Avoid_: trial, run, variant
+
 **Final Test**:
 The single evaluation on the most recent data, which was kept aside and not looked at before.
 _Avoid_: out-of-sample (ambiguous), validation
