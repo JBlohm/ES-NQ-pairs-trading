@@ -178,9 +178,14 @@ def show_luck(s: Steps, real: float, value: float, costs: float) -> None:
     print(f"no reversion: {passed / ROUNDS:.1%} pass, {higher / ROUNDS:.1%} reach the real best strength {real:.2f}")
 
 
-def main() -> None:
-    data = load()
-    b = rolling(candle_returns(data, HOUR), WINDOW, slope)
+def fixed_contracts(data: Data) -> Ratios:
+    """The `b` that 1 ES against 5 MNQ amounts to, at the prices of each Session's first moment."""
+    es, nq = ({x.bar.start: x.bar.open for x in bars} for bars in (data.es, data.nq))
+    firsts = [s.open + HOUR for s in data.sessions]
+    return [ES.multiplier * es[t] / (5 * MNQ.multiplier * nq[t]) for t in firsts]
+
+
+def report(data: Data, b: Ratios) -> None:
     volatility = volatilities(data, b)
     prices = {x.bar.start: x.bar.open for x in data.es}
     entries = [prices[m] for i in range(WINDOW, len(data.sessions)) for m in moments(data, i)]
@@ -206,6 +211,14 @@ def main() -> None:
                 f"| {name} | {holding} | {len(found)} | {shares} | {f.dollars:+,.0f} | {f.strength:+.2f} | {verdict} |"
             )
     show_luck(steps(data, b, volatility), best, value, costs)
+
+
+def main() -> None:
+    data = load()
+    print("# Ratio from the rolling regression\n")
+    report(data, rolling(candle_returns(data, HOUR), WINDOW, slope))
+    print("\n# Fixed 1 ES / 5 MNQ\n")
+    report(data, fixed_contracts(data))
 
 
 if __name__ == "__main__":
