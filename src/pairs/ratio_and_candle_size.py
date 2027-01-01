@@ -1,7 +1,7 @@
 """Compares Ratio methods by how Market-neutral they keep the Pair (issue #8). The rules are in
 docs/research/ratio-and-candle-size.md. Uses the Development Period only and shows no profit.
 
-Run with `uv run python tools/ratio_and_candle_size.py`."""
+Run with `uv run python -m pairs.ratio_and_candle_size`."""
 
 import math
 import random

@@ -51,7 +51,7 @@ whole contracts, and the costs.
 ## Result
 
 **Rolling regression of NQ returns on ES returns, 1-hour candles, window of 20 Sessions.** It follows from the
-decision rule. Script: `tools/ratio_and_candle_size.py`, which prints all 37 combinations.
+decision rule. Script: `src/pairs/ratio_and_candle_size.py`, which prints all 37 combinations.
 
 1,556, 1,496 and 1,436 test Positions for 1, 3 and 5 Sessions, entered from 2025-04-01 on. They overlap, so they are
 far fewer independent observations.
