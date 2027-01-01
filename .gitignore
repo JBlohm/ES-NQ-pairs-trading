@@ -1,0 +1,14 @@
+.venv
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Market data and backtest output (ADR-0001)
+/data
+
+# Notebooks are local scratch work (ADR-0001)
+*.ipynb
+.ipynb_checkpoints/

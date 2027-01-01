@@ -1,0 +1,3 @@
+#!/bin/bash
+# Git runs this, not pre-commit, for a merge without conflicts.
+exec tools/check.sh staged

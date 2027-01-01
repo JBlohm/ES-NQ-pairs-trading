@@ -1,0 +1,15 @@
+# Options: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+version: 2
+updates:
+  - package-ecosystem: "uv" # pyproject.toml + uv.lock
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    # Wait a week after a release, in case it is broken or compromised.
+    cooldown:
+      default-days: 7
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps"
