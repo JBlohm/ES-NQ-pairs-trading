@@ -174,7 +174,7 @@ def test_packages_that_differ_from_the_lock_file_are_named(repo: Repo) -> None:
 @pytest.mark.parametrize(
     ("old", "new", "message"),
     [
-        ("dependencies = []", 'dependencies = ["numpy"]', "uv.lock doesn't fit pyproject.toml (dependencies)"),
+        ("dependencies = [", 'dependencies = ["numpy", ', "uv.lock doesn't fit pyproject.toml (dependencies)"),
         ('"pytest==', '"pytest>=', "uv.lock doesn't fit pyproject.toml (dev)"),
         ('">=3.14"', '">=3.15"', "uv.lock doesn't fit pyproject.toml (requires-python)"),
     ],
