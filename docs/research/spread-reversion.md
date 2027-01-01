@@ -89,6 +89,37 @@ the Pair $878 per Session.
 | 1 | 30% | 100% |
 | 3 | 30% | 88% |
 
+### Side check: fixed 1 ES / 5 MNQ
+
+Requested by the maintainer after the result above was known, to rule out that the Ratio calculation caused the No-go.
+Same moments and pass rule; only `b` is replaced by what 1 ES against 5 MNQ amounts to (1.23 to 1.46; the calculated
+`b` was 1.11 to 1.66). The same script prints both.
+
+**Still no combination passes.** The best strength rises from 0.52 to 0.80, where 1.3 is needed.
+
+| Deviation over | Held, Sessions | Share undone, 2025 | H1 2026 | Reversion | Strength |
+|---|---|---|---|---|---|
+| 1 hour | 1 | -9.0% | +1.7% | -$37 | -0.60 |
+| 1 hour | 3 | -10.6% | +29.9% | +$28 | +0.08 |
+| 1 hour | 5 | +33.8% | -7.3% | +$131 | +0.23 |
+| 1 Session | 1 | +3.1% | -5.5% | -$2 | -0.03 |
+| 1 Session | 3 | -4.0% | +19.3% | +$68 | +0.20 |
+| 1 Session | 5 | +22.5% | -12.9% | +$176 | +0.31 |
+| 5 Sessions | 1 | +1.7% | -0.0% | +$30 | +0.49 |
+| 5 Sessions | 3 | +11.5% | -0.7% | +$223 | +0.67 |
+| **5 Sessions (best)** | **5** | +23.2% | -4.2% | +$452 | **+0.80** |
+| 20 Sessions | 1 | +1.4% | -1.0% | -$26 | -0.42 |
+| 20 Sessions | 3 | +8.7% | -1.0% | +$101 | +0.30 |
+| 20 Sessions | 5 | +14.7% | +0.4% | +$294 | +0.52 |
+
+- One combination reverts in both periods (20 Sessions, held 5), but hardly in 2026, and its strength is too low.
+- **Luck:** 64% of 2,000 made-up Spreads without reversion had a best strength at least as high as 0.80; 27% passed.
+- **Less Market-neutral:** the exposure after 1, 3 and 5 Sessions is +0.160, +0.118 and +0.098, against +0.028, +0.012
+  and -0.010 with the calculated Ratio over the same months. Part of the higher strength may be the overall market
+  reverting; this was not separated.
+- A separate pandas calculation from the raw files, with the contract values at each moment, gives the same strengths
+  within 0.01.
+
 ### Limits
 
 - 17 months are too short to rule out weak or slow reversion. They show that none is visible that could plausibly
