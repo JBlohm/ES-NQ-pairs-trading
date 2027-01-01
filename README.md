@@ -62,3 +62,7 @@ uv run python -m pairs.spread_reversion
 ```
 
 This is personal research, not investment advice.
+
+## License
+
+[MIT](LICENSE)
