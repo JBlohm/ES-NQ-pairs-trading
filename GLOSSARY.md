@@ -41,7 +41,7 @@ _Avoid_: trade, lot
 The ES side or the NQ side of a Position.
 
 **Maximum Holding Time**:
-How long a Position may stay open before it is closed whatever its profit or loss.
+How long a Position may stay open before it is closed whatever its profit or loss. Counted in Sessions; the Session of the entry is the first.
 _Avoid_: stop, time stop
 
 **Risk Limit**:

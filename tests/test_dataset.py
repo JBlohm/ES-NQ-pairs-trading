@@ -1,10 +1,11 @@
 """The dataset's rules, on small made-up bars: Roll, Sessions, candles, files and quality findings."""
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
+from made_up_market import ct, session
 from pairs.bars import Bar, Contract, read_bars, read_contracts, read_sessions, write_bars, write_sessions
 from pairs.calendar import CT, Session, roll_day, trade_date
 from pairs.download import FIRST_DAY, collect, front_periods, months, to_session
@@ -14,16 +15,8 @@ from pairs.quality import bar_findings, jumps, missing_bars
 MARCH, JUNE, SEPTEMBER = date(2025, 3, 21), date(2025, 6, 20), date(2025, 9, 19)
 
 
-def ct(text: str) -> datetime:
-    return datetime.fromisoformat(text).replace(tzinfo=CT).astimezone(UTC)
-
-
 def bar(start: str, close: float, *, high: float | None = None, low: float | None = None) -> Bar:
     return Bar(ct(start), close, high or close, low or close, close, 10)
-
-
-def session(day: str, close: str = "15:00") -> Session:
-    return Session(ct(f"{day} 08:30"), ct(f"{day} {close}"))
 
 
 def full_session(day: Session, close: float = 100) -> list[Bar]:
