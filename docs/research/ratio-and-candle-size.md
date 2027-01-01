@@ -47,3 +47,82 @@ Uncertainty of differences: bootstrap over blocks of 10 Sessions.
 
 **Rounding.** With the chosen `b`, for Positions of different sizes: the exposure that comes only from rounding to
 whole contracts, and the costs.
+
+## Result
+
+**Rolling regression of NQ returns on ES returns, 1-hour candles, window of 20 Sessions.** It follows from the
+decision rule. Script: `tools/ratio_and_candle_size.py`, which prints all 37 combinations.
+
+1,556, 1,496 and 1,436 test Positions for 1, 3 and 5 Sessions, entered from 2025-04-01 on. They overlap, so they are
+far fewer independent observations.
+
+| Combination | Score | Exposure, 1 Session | 3 Sessions | 5 Sessions | Acceptable |
+|---|---|---|---|---|---|
+| Equal notional | 1.223 | -0.169 | -0.208 | -0.244 | no |
+| Volatility-weighted, 1h, 20 (its best 1h window) | 1.029 | +0.056 | +0.056 | +0.025 | no |
+| **Regression, 1h, 20** | **0.994** | **+0.029** | **+0.023** | **-0.009** | **yes** |
+| Regression, 30m, 20 | 0.998 | +0.032 | +0.026 | -0.006 | yes |
+| Regression, 15m, 20 | 0.995 | +0.019 | +0.017 | -0.016 | yes |
+| Regression, 1h, 40 | 1.010 | +0.041 | +0.027 | -0.005 | no |
+| Regression, 1h, 60 | 1.035 | +0.052 | +0.035 | +0.003 | no |
+| Kalman, 1h, 0.02 | 0.993 | +0.001 | +0.012 | -0.012 | yes |
+| Kalman, 15m, 0.02 (best score) | 0.988 | -0.021 | +0.002 | -0.024 | yes |
+
+- **Method:** equal notional is clearly not Market-neutral. Volatility weighting was not acceptable with any candle or
+  window: it ignores that the correlation is below 1 and makes the NQ Leg too small.
+- **Candle size hardly matters.** The three sizes differ by less than 0.004. Neutrality gives no reason to leave 1 hour.
+- **The Kalman filter is not clearly better.** Its best score is 0.006 lower; the 90% interval of that difference
+  reaches from -0.012 to +0.022.
+- **The window matters more than the candle.** 20 Sessions was the shortest one tested; shorter ones were not tried.
+
+### Stability
+
+`b` was between 1.11 and 1.66. It typically changed by 0.012 from one Session to the next, and by at most 0.17 within
+5 Sessions. Exposure by quarter, 3 Sessions:
+
+| Quarter | NQ move per 1% ES | Regression, 1h, 20 | Regression, 1h, 60 | Kalman, 1h, 0.02 |
+|---|---|---|---|---|
+| 2025 Q2 | 1.12 | +0.062 | +0.093 | +0.053 |
+| 2025 Q3 | 1.17 | +0.026 | +0.033 | +0.017 |
+| 2025 Q4 | 1.25 | +0.046 | +0.036 | +0.031 |
+| 2026 Q1 | 1.26 | -0.006 | +0.035 | -0.025 |
+| 2026 Q2 | 1.49 | -0.105 | -0.184 | -0.113 |
+
+**The small average exposure hides errors that partly cancel.** NQ's sensitivity rose, and in the last quarter every
+method lagged behind: a Pair long ES and short NQ lost about 0.1% of the ES Leg per 1% rise in ES.
+
+### Rounding to whole contracts
+
+Exposure from rounding alone, if `b` were exactly right. Average ES price of the period, costs per round trip.
+
+| ES side | NQ side | ES value | NQ contracts | Typical | 95% below | Largest | Base costs | Stress costs |
+|---|---|---|---|---|---|---|---|---|
+| 1 ES | NQ | $332,000 | 1 | 0.906 | 1.477 | 1.652 | $36 | $64 |
+| 2 ES | NQ | $663,000 | 1 | 0.097 | 0.239 | 0.326 | $53 | $93 |
+| 2 MES | MNQ | $66,000 | 1 | 0.097 | 0.239 | 0.326 | $7 | $11 |
+| 5 MES | MNQ | $166,000 | 2-3 | 0.105 | 0.195 | 0.200 | $19 | $28 |
+| 10 MES | MNQ | $332,000 | 4-6 | 0.038 | 0.082 | 0.093 | $36 | $53 |
+| **1 ES** | **MNQ** | $332,000 | 4-6 | 0.038 | 0.082 | 0.093 | **$28** | **$46** |
+| 20 MES | MNQ | $663,000 | 8-13 | 0.023 | 0.047 | 0.061 | $74 | $110 |
+| 2 ES | MNQ | $663,000 | 8-13 | 0.023 | 0.047 | 0.061 | $58 | $94 |
+
+- **1 ES against 1 NQ is not a usable Pair:** the NQ Leg is almost twice as large as it should be.
+- **NQ contracts are too coarse at these sizes.** With MNQ, rounding costs about as much neutrality as the estimate of
+  `b` itself, from about $330,000 per Leg upwards.
+- ES against MNQ is as neutral as MES against MNQ and cheaper. The size itself is not decided here.
+
+### Checks
+
+- Recalculated from the raw contract files with separate pandas code: same number of test Positions, same score
+  (0.9944), `b` within 0.0025. The small difference comes from the gaps between neighbouring candles, which only the
+  separate calculation counted.
+- All ES and NQ prices from Session 201 on replaced by random ones: no `b` up to that Session changed, for any of the
+  37 combinations.
+
+### Limits
+
+- **The choice passes narrowly if April 2025 is left out:** 1.003 against a best of 0.993, where 0.010 is allowed.
+  The method does not change, but the lead over a 60-Session window shrinks from 0.041 to 0.021.
+- The windows, the Kalman speeds and the limits of the decision rule were set by judgement.
+- 15 months, one rising trend in `b`: how the method does when `b` falls quickly is barely tested.
+- Neutral does not mean profitable. Nothing here says whether the Spread reverts.
