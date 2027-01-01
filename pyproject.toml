@@ -3,7 +3,9 @@ name = "pairs"
 version = "0.1.0"
 description = "Pairs trading of the ES and NQ futures: research, backtests and, later, live trading through IBKR."
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "ib-async==3.1.0",
+]
 
 [dependency-groups]
 dev = [
